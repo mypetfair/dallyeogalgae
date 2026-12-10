@@ -1995,7 +1995,7 @@ function showOver(isRecord){
   if(r.score<=0)$('openRank').classList.add('hidden');
   loadRankList();
 }
-// 카카오톡 공유: 썸네일·점수·[나도 달리러 가기] 버튼이 카드 한 장으로 감 (SDK가 없거나 실패하면 일반 공유로)
+// 카카오톡 공유: 썸네일·점수·[🥇달리기 도전!🏆] 버튼이 카드 한 장으로 감 (SDK가 없거나 실패하면 일반 공유로)
 function kakaoShare(){
   const score=(lastRun?lastRun.score:0).toLocaleString(),url=CONFIG.SITE_URL,link={mobileWebUrl:url,webUrl:url};
   try{
@@ -2004,7 +2004,7 @@ function kakaoShare(){
     Kakao.Share.sendDefault({objectType:'feed',
       content:{title:'🐾 달려갈개 '+score+'점!',description:'내 기록에 도전해봐! 미리 즐기는 마이펫랜드 #달려갈개',
         imageUrl:url+'og-image.png?v=2',imageWidth:1200,imageHeight:630,link},
-      buttons:[{title:'나도 달리러 가기',link}]});
+      buttons:[{title:'🥇달리기 도전!🏆',link}]});
   }catch(e){share()}
 }
 async function share(){
