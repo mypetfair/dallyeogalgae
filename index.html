@@ -349,13 +349,17 @@ function updateTut(dt){
   else if(tut.step===2&&tut.t>150){tut=null;spawn=40;store.set('dallyeo-tut','1')}
 }
 function drawTut(){
-  const msgs=['화면을 톡! 터치하면 점프','공중에서 한 번 더 톡! → 2단 점프','벌레·까치는 위에서 밟아요! 낭떠러지는 피해요'];
-  const subs=['','높이 있는 간식도 먹을 수 있어요','🌼 아이템을 먹으면 버튼으로 꽃을 던져요'];
-  const sub=subs[tut.step];
+  // 줄바꿈(\n)으로 나눈 안내 문구 — 박스 안쪽 폭(MAXW)을 넘으면 글자 크기를 줄여서 맞춤
+  const msgs=['화면을 톡! 터치하면 점프','공중에서 한 번 더 톡!\n→ 2단 점프','벌레·까치는 위에서 밟아요!\n낭떠러지는 피해요'];
+  const subs=['','높이 있는 간식도 먹을 수 있어요','🌼 아이템 먹고 버튼으로 꽃 던지기'];
+  const sub=subs[tut.step],lines=msgs[tut.step].split('\n'),MAXW=272;
+  const fit=(t,w,size,min)=>{let s=size;g.font=w+' '+s+'px system-ui';while(s>min&&g.measureText(t).width>MAXW){s--;g.font=w+' '+s+'px system-ui'}return s};
+  const LH=22,top=236,h=22+lines.length*LH+(sub?24:0);
   g.save();g.globalAlpha=Math.min(1,tut.t/12);
-  box(30,236,300,sub?80:58,'#20283fe6',18);
-  fill('#fff');g.font='900 17px system-ui';g.textAlign='center';g.fillText(msgs[tut.step],180,271);
-  if(sub){fill('#ffe58a');g.font='700 12px system-ui';g.fillText(sub,180,298)}
+  box(30,top,300,h,'#20283fe6',18);
+  fill('#fff');g.textAlign='center';
+  lines.forEach((ln,i)=>{fit(ln,'900',17,12);g.fillText(ln,180,top+30+i*LH)});
+  if(sub){fill('#ffe58a');fit(sub,'700',13,10);g.fillText(sub,180,top+30+lines.length*LH+4)}
   if(tut.step<2){const p=1+Math.sin(anim*.25)*.12;g.font=Math.round(32*p)+'px system-ui';g.fillText('👆',180,362)}
   g.restore();
 }
