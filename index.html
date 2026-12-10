@@ -62,6 +62,7 @@ canvas{display:block;width:100%;height:100%}
 button{cursor:pointer;border:3px solid #22283b;border-radius:14px;background:#ffda4b;color:#20283f;box-shadow:4px 4px 0 #22283b;font:900 16px ui-monospace,monospace;padding:12px 18px;margin:6px 4px;touch-action:manipulation}
 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #22283b}
 button.secondary{background:#b7e8d0;font-size:12px;padding:9px 12px}
+#panel button.kakao{display:block;width:100%;max-width:280px;margin:8px auto 4px;background:#fee500;color:#191600;font-size:14px;padding:11px 14px}
 button.small{font-size:12px;padding:7px 10px}
 #hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-weight:900;font-size:11px;text-shadow:1px 2px #22283b;pointer-events:none}
 #mute{position:absolute;right:9px;top:51px;pointer-events:auto;background:#fff8e3;padding:5px 8px;font-size:12px;box-shadow:2px 2px #22283b;border-radius:8px;margin:0}
@@ -153,6 +154,8 @@ button.small{font-size:12px;padding:7px 10px}
 </div></main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- 카카오톡 공유 (점수 + 썸네일 + 링크를 카드 한 장으로) -->
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous" defer></script>
 <script>
 window.addEventListener('error',e=>{const f=document.getElementById('footer');if(f)f.textContent='오류: '+e.message});
 
@@ -161,6 +164,8 @@ window.addEventListener('error',e=>{const f=document.getElementById('footer');if
    ========================================================= */
 const CONFIG={
   // 구글 Apps Script 웹앱 주소. 비워두면 랭킹이 이 기기에만 저장돼요(테스트용).
+  KAKAO_JS_KEY:'f7e47dfdd801699d9c87151f44a18606', // 카카오디벨로퍼스 앱 "달려갈개"의 JavaScript 키 (등록 도메인: https://mypetfair.github.io)
+  SITE_URL:'https://mypetfair.github.io/dallyeogalgae/',
   RANKING_URL:'https://script.google.com/macros/s/AKfycbzzYADQJH4ccbvtGRtGZfRIDsQI736sLorSvIlysiTv1_PMPpAgB0g7gDwgk_zLh1E/exec',
   EVENT_NAME:'MY PET FAIR',
   SUBTITLE:'미리 즐기는 마이펫랜드',
@@ -1974,8 +1979,9 @@ function showOver(isRecord){
       <div class="rankhead"><span class="r">순위</span><span class="n">닉네임</span><span class="t">번호</span><span class="s">점수</span></div>
       <ol class="ranklist scroll short" id="rankList"><li>불러오는 중…</li></ol>
     </div>
+    <button id="kakaoShare" class="kakao" type="button">💬 카카오톡으로 점수 공유</button>
     <button id="homeBtn" class="secondary" type="button">🏠 처음으로</button>
-    <button id="share" class="secondary" type="button">↗ 점수 공유</button>`);
+    <button id="share" class="secondary" type="button">↗ 다른 앱 공유</button>`);
   $('nick').value=store.get('dallyeo-nick','');
   $('phone').addEventListener('input',e=>{e.target.value=formatPhone(e.target.value)});
   $('play').onclick=e=>{e.preventDefault();start()};
@@ -1983,10 +1989,23 @@ function showOver(isRecord){
     $('openRank').textContent=open?'▲ 접기':'🏆 랭킹 등록하기';if(open&&!r.submitted){f.scrollIntoView({behavior:'smooth',block:'start'});if(!$('nick').value)$('nick').focus()}};
   $('homeBtn').onclick=()=>showReady();
   $('share').onclick=share;
+  $('kakaoShare').onclick=kakaoShare;
   $('submitRank').onclick=submitRank;
   if(r.submitted){markSubmitted(r.rankText);$('rankForm').classList.remove('hidden');$('openRank').classList.add('hidden')}
   if(r.score<=0)$('openRank').classList.add('hidden');
   loadRankList();
+}
+// 카카오톡 공유: 썸네일·점수·[나도 달리러 가기] 버튼이 카드 한 장으로 감 (SDK가 없거나 실패하면 일반 공유로)
+function kakaoShare(){
+  const score=(lastRun?lastRun.score:0).toLocaleString(),url=CONFIG.SITE_URL,link={mobileWebUrl:url,webUrl:url};
+  try{
+    if(!window.Kakao)throw new Error('no sdk');
+    if(!Kakao.isInitialized())Kakao.init(CONFIG.KAKAO_JS_KEY);
+    Kakao.Share.sendDefault({objectType:'feed',
+      content:{title:'🐾 달려갈개 '+score+'점!',description:'내 기록에 도전해봐! 미리 즐기는 마이펫랜드 #달려갈개',
+        imageUrl:url+'og-image.png?v=2',imageWidth:1200,imageHeight:630,link},
+      buttons:[{title:'나도 달리러 가기',link}]});
+  }catch(e){share()}
 }
 async function share(){
   const msg='🐾 달려갈개 '+(lastRun?lastRun.score:0).toLocaleString()+'점! 내 기록에 도전해봐! #마이펫랜드 #달려갈개',
